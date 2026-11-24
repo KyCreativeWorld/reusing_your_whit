@@ -5,6 +5,7 @@ import Filters, { EMPTY_FILTERS, applyFilters, countActiveFilters } from './comp
 import ItemCard from './components/shop/ItemCard.jsx';
 import PasscodeDialog from './components/shop/PasscodeDialog.jsx';
 import AddItemDialog from './components/shop/AddItemDialog.jsx';
+import PurchaseDialog from './components/shop/PurchaseDialog.jsx';
 import { fetchItems, isDemoMode } from './api.js';
 
 const SESSION_KEY = 'ryw-staff-passcode';
@@ -31,6 +32,7 @@ export default function ShopPage() {
   const [passcode, setPasscode] = useState(readSession);
   const [signInOpen, setSignInOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [buying, setBuying] = useState(null); // item being purchased (mock checkout)
   const [toast, setToast] = useState('');
 
   const load = () => {
@@ -177,7 +179,7 @@ export default function ShopPage() {
                       <ul className="item-grid">
                         {visible.map((item) => (
                           <li key={item.id}>
-                            <ItemCard item={item} />
+                            <ItemCard item={item} onBuy={setBuying} />
                           </li>
                         ))}
                       </ul>
@@ -212,6 +214,8 @@ export default function ShopPage() {
           </svg>
         </button>
       )}
+
+      <PurchaseDialog item={buying} onClose={() => setBuying(null)} />
 
       <PasscodeDialog open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={signIn} />
 

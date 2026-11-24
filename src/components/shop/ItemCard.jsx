@@ -19,7 +19,7 @@ function PhotoPlaceholder() {
   );
 }
 
-export default function ItemCard({ item }) {
+export default function ItemCard({ item, onBuy }) {
   const [imgFailed, setImgFailed] = useState(false);
   const meta = [item.size, item.condition].filter(Boolean).join(' · ');
 
@@ -46,6 +46,14 @@ export default function ItemCard({ item }) {
           </p>
         )}
         {item.description && <p className="item-card__desc">{item.description}</p>}
+        <button
+          type="button"
+          className="btn btn--blue item-card__buy"
+          onClick={() => onBuy(item)}
+          aria-label={`Buy ${item.name}`}
+        >
+          Buy
+        </button>
       </div>
     </article>
   );
