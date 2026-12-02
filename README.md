@@ -31,7 +31,7 @@ Anything in `[square brackets]` is a placeholder.
   A yellow **+** button appears for adding items.
 - **Removing or editing items:** edit or delete the row in the Google Sheet.
 - Filter options (categories, sizes, conditions, colors) are in `src/shopOptions.js`.
-- **Rentals** are stored in a separate **Rentals** tab of the same sheet. Rental categories, event types and the
+- **Rentals** are stored in their own, separate Google Sheet (created by the script's `setup` function). Rental categories, event types and the
   maximum rental length (`RENTAL_MAX_DAYS`) are also in `src/shopOptions.js`. After updating `Code.gs`, redeploy it
   as a new version (see SETUP.md).
 - The Buy and Rent buttons open **mock** checkouts: nothing is saved or charged.

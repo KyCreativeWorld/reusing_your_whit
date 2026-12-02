@@ -63,6 +63,7 @@ export default function Header({ page = 'home' }) {
             <li>
               <a
                 href="./rentals.html"
+                className="site-nav__cta"
                 aria-current={page === 'rentals' ? 'page' : undefined}
                 onClick={() => setOpen(false)}
               >
@@ -72,7 +73,7 @@ export default function Header({ page = 'home' }) {
             <li>
               <a
                 href="./shop.html"
-                className="site-nav__shop"
+                className="site-nav__cta"
                 aria-current={page === 'shop' ? 'page' : undefined}
                 onClick={() => setOpen(false)}
               >

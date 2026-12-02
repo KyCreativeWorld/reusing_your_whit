@@ -52,20 +52,30 @@ Save, and the demo-mode banner on the shop page disappears. Items now come from 
 
 ---
 
-## Rentals tab
+## Rentals spreadsheet
 
-The rentals page uses a second tab called **Rentals**, created automatically the first time the
-script runs (or when you run `setup`). Its columns are: `id, createdAt, name, rentalPrice, deposit,
-category, size, condition, color, eventType, description, imageUrl`.
+Rentals are kept in their **own spreadsheet**, separate from the shop items, so they can be shared and
+managed on their own. Its columns are: `id, createdAt, name, rentalPrice, deposit, category, size,
+condition, color, eventType, description, imageUrl`.
 
-**If you set this up before the rentals page existed**, you need to update the script once:
-paste the new [`Code.gs`](./Code.gs) over the old one, then **Deploy → Manage deployments → ✏️ Edit →
-Version: New version → Deploy**. Until you do, the rentals page will show your *shop* items
-instead of rentals, because the old script doesn't know the difference.
+**To set it up (or if you set things up before the rentals page existed):**
+1. Paste the new [`Code.gs`](./Code.gs) over the old code in Apps Script and save.
+2. Choose **`setup`** in the function dropdown and click **▶ Run**. Approve the new permission
+   request (the script now needs to create a spreadsheet). The first time, this creates a
+   spreadsheet called **Reusing Your Whit - Rentals** in your Drive and remembers its ID. Running
+   it again won't create a second one. **View → Logs** (or the Execution log) shows its link.
+3. Click **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**.
+
+Until you finish step 3, the rentals page will show your *shop* items instead of rentals, because
+the old script can't tell the two apart.
+
+**To use a spreadsheet you already made instead:** skip step 2. Add a script property
+`RENTALS_SPREADSHEET_ID` (in Project Settings → Script Properties) set to the ID from that
+spreadsheet's URL (the long text between `/d/` and `/edit`), then run `setup` to add the tab.
 
 ## Managing items
 
-- **Remove a sold item or a retired rental:** delete its row in the **Items** or **Rentals** tab. Leave row 1 (the headers) alone.
+- **Remove a sold item or a retired rental:** delete its row in the **Items** tab (shop) or in the rentals spreadsheet. Leave row 1 (the headers) alone.
 - **Fix a typo or price:** edit the cell directly. The site picks up the change on the next page load.
 - Keep the column order the same: `id, createdAt, name, price, category, size, condition, color,
   description, imageUrl`.

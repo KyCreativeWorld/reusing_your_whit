@@ -14,10 +14,7 @@ const storeInfo = {
 
   // Regular-semester hours.
   hours: [
-    { days: '[Monday – Wednesday]', time: '[12:00 – 5:00 pm]' },
-    { days: '[Thursday – Friday]', time: '[12:00 – 6:00 pm]' },
-    { days: '[Saturday]', time: '[10:00 am – 2:00 pm]' },
-    { days: 'Sunday', time: 'Closed' },
+    { days: 'Every day', time: '2:00 – 6:00 pm' },
   ],
   hoursNote: 'Hours change during breaks and the move-in / move-out sales.',
 
