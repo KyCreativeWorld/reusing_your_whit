@@ -7,8 +7,8 @@ const sections = [
   { hash: '#visit', label: 'Visit' },
 ];
 
-// `page` is 'home' or 'shop'. From the shop page, section links point back
-// to the home page.
+// `page` is 'home', 'shop' or 'rentals'. From the other pages, section links
+// point back to the home page.
 export default function Header({ page = 'home' }) {
   const [open, setOpen] = useState(false);
   const home = page === 'home' ? '' : './';
@@ -60,6 +60,15 @@ export default function Header({ page = 'home' }) {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="./rentals.html"
+                aria-current={page === 'rentals' ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                Rentals
+              </a>
+            </li>
             <li>
               <a
                 href="./shop.html"

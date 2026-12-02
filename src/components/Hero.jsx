@@ -16,6 +16,7 @@ export default function Hero() {
         </p>
         <div className="hero__actions">
           <a href="./shop.html" className="btn btn--yellow">Shop items</a>
+          <a href="./rentals.html" className="btn btn--ghost">Rent an outfit</a>
           <a href="#visit" className="btn btn--ghost">Plan a visit</a>
           <a href="#donate" className="btn btn--ghost">Donate items</a>
         </div>

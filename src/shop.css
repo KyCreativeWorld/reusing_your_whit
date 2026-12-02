@@ -701,3 +701,44 @@
 .receipt__check svg { width: 34px; height: 34px; }
 .receipt__title { font-size: 1.75rem; color: var(--blue); }
 .receipt__order { font-weight: 700; letter-spacing: 0.08em; color: #5b6475; }
+
+/* ==========================================================
+   Rentals
+   ========================================================== */
+.rent-steps {
+  background: var(--cool-grey);
+  padding: 2rem 0 0.5rem;
+}
+.rent-steps__list { margin: 0 0 1.25rem; }
+.rent-steps .step__title { margin: 0 0 0.3rem; }
+
+.rental-price {
+  margin: 0.3rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--blue);
+}
+.rental-event {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.item-card__name { margin-bottom: 0; }
+
+.field input[type='date'] {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid #c9d1e3;
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--black);
+}
+.field input[type='date']:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(255, 198, 39, 0.6);
+}
+.rent-length { margin-top: -0.4rem; }
+.accept__col a { color: var(--blue); font-weight: 600; }

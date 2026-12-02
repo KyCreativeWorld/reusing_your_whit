@@ -52,9 +52,20 @@ Save, and the demo-mode banner on the shop page disappears. Items now come from 
 
 ---
 
+## Rentals tab
+
+The rentals page uses a second tab called **Rentals**, created automatically the first time the
+script runs (or when you run `setup`). Its columns are: `id, createdAt, name, rentalPrice, deposit,
+category, size, condition, color, eventType, description, imageUrl`.
+
+**If you set this up before the rentals page existed**, you need to update the script once:
+paste the new [`Code.gs`](./Code.gs) over the old one, then **Deploy → Manage deployments → ✏️ Edit →
+Version: New version → Deploy**. Until you do, the rentals page will show your *shop* items
+instead of rentals, because the old script doesn't know the difference.
+
 ## Managing items
 
-- **Remove a sold item:** delete its row in the **Items** tab. Leave row 1 (the headers) alone.
+- **Remove a sold item or a retired rental:** delete its row in the **Items** or **Rentals** tab. Leave row 1 (the headers) alone.
 - **Fix a typo or price:** edit the cell directly. The site picks up the change on the next page load.
 - Keep the column order the same: `id, createdAt, name, price, category, size, condition, color,
   description, imageUrl`.

@@ -5,6 +5,7 @@ Built with React + Vite. It has two pages:
 
 - `index.html`: home page (about, how it works, donating, hours and location)
 - `shop.html`: searchable, filterable list of items, where staff can add new items
+- `rentals.html`: interview and formal wear students can borrow, with a mock reservation flow (pick-up and return dates, rental fee, refundable deposit)
 
 ## Run it
 
@@ -30,6 +31,10 @@ Anything in `[square brackets]` is a placeholder.
   A yellow **+** button appears for adding items.
 - **Removing or editing items:** edit or delete the row in the Google Sheet.
 - Filter options (categories, sizes, conditions, colors) are in `src/shopOptions.js`.
+- **Rentals** are stored in a separate **Rentals** tab of the same sheet. Rental categories, event types and the
+  maximum rental length (`RENTAL_MAX_DAYS`) are also in `src/shopOptions.js`. After updating `Code.gs`, redeploy it
+  as a new version (see SETUP.md).
+- The Buy and Rent buttons open **mock** checkouts: nothing is saved or charged.
 
 ## Design
 

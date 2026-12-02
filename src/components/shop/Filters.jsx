@@ -20,11 +20,11 @@ export function countActiveFilters(f) {
   );
 }
 
-function toggle(list, value) {
+export function toggle(list, value) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-function CheckList({ legend, options, selected, onToggle }) {
+export function CheckList({ legend, options, selected, onToggle }) {
   return (
     <fieldset className="filter-group">
       <legend>{legend}</legend>
@@ -40,7 +40,7 @@ function CheckList({ legend, options, selected, onToggle }) {
   );
 }
 
-function ChipList({ options, selected, onToggle, label }) {
+export function ChipList({ options, selected, onToggle, label }) {
   return (
     <div className="chip-list" role="group" aria-label={label}>
       {options.map((opt) => (

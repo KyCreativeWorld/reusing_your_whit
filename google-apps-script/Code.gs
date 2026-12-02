@@ -1,27 +1,51 @@
 /**
- * Reusing Your Whit: shop backend.
+ * Reusing Your Whit: shop + rentals backend.
  *
  * Paste this whole file into Extensions → Apps Script in your Google Sheet,
  * then follow google-apps-script/SETUP.md to deploy it as a web app.
  *
- * Each item is one row in the "Items" sheet. Photos are saved to a Google
- * Drive folder and the row stores a link to the photo.
+ * Shop items live in the "Items" sheet and rental items in the "Rentals"
+ * sheet: one row per item. Photos are saved to a Google Drive folder and the
+ * row stores a link to the photo.
  */
 
-const SHEET_NAME = 'Items';
 const PHOTO_FOLDER_NAME = 'Reusing Your Whit item photos';
-const HEADERS = [
-  'id', 'createdAt', 'name', 'price', 'category', 'size',
-  'condition', 'color', 'description', 'imageUrl',
-];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB after decoding
+
+// Each "kind" is one sheet. Keep the column order the same as the headers.
+const KINDS = {
+  items: {
+    sheet: 'Items',
+    headers: [
+      'id', 'createdAt', 'name', 'price', 'category', 'size',
+      'condition', 'color', 'description', 'imageUrl',
+    ],
+    numbers: ['price'],
+    required: ['name', 'category', 'condition', 'color'],
+  },
+  rentals: {
+    sheet: 'Rentals',
+    headers: [
+      'id', 'createdAt', 'name', 'rentalPrice', 'deposit', 'category', 'size',
+      'condition', 'color', 'eventType', 'description', 'imageUrl',
+    ],
+    numbers: ['rentalPrice', 'deposit'],
+    required: ['name', 'category', 'condition', 'color', 'eventType'],
+  },
+};
+
+const FIELD_LIMITS = {
+  name: 80, category: 40, size: 20, condition: 40, color: 40,
+  eventType: 40, description: 300,
+};
 
 /* ---------------- HTTP handlers ---------------- */
 
 function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || 'list';
+  const params = (e && e.parameter) || {};
+  const action = params.action || 'list';
   try {
-    if (action === 'list') return json({ ok: true, items: listItems() });
+    if (action === 'list') return json({ ok: true, items: listItems(getKind(params.kind)) });
     return json({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err.message || err) });
@@ -42,66 +66,73 @@ function doPost(e) {
 
   try {
     if (body.action === 'verify') return json({ ok: true });
-    if (body.action === 'add') return json({ ok: true, item: addItem(body.item || {}) });
+    if (body.action === 'add') {
+      return json({ ok: true, item: addItem(getKind(body.kind), body.item || {}) });
+    }
     return json({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err.message || err) });
   }
 }
 
+// Requests from before rentals existed don't send a kind: treat as shop items.
+function getKind(name) {
+  const kind = KINDS[name || 'items'];
+  if (!kind) throw new Error('Unknown kind');
+  return kind;
+}
+
 /* ---------------- Items ---------------- */
 
-function listItems() {
-  const sheet = getSheet();
+function listItems(kind) {
+  const sheet = getSheet(kind);
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
 
-  const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  const nameCol = kind.headers.indexOf('name');
+  const rows = sheet.getRange(2, 1, lastRow - 1, kind.headers.length).getValues();
   return rows
-    .filter((row) => row[0] !== '' && row[2] !== '') // skip blank rows
+    .filter((row) => row[0] !== '' && row[nameCol] !== '') // skip blank rows
     .map((row) => {
       const item = {};
-      HEADERS.forEach((h, i) => {
+      kind.headers.forEach((h, i) => {
         item[h] = row[i] instanceof Date ? row[i].toISOString() : row[i];
       });
-      item.price = Number(item.price) || 0;
+      kind.numbers.forEach((h) => { item[h] = Number(item[h]) || 0; });
       item.id = String(item.id);
       return item;
     })
     .reverse(); // newest first
 }
 
-function addItem(input) {
-  const name = clean(input.name, 80);
-  const category = clean(input.category, 40);
-  const condition = clean(input.condition, 40);
-  const color = clean(input.color, 40);
-  const price = Number(input.price);
-
-  if (!name) throw new Error('Item name is required');
-  if (!category) throw new Error('Category is required');
-  if (!condition) throw new Error('Condition is required');
-  if (!color) throw new Error('Color is required');
-  if (!isFinite(price) || price < 0) throw new Error('Price must be 0 or more');
-
+function addItem(kind, input) {
   const item = {
     id: Utilities.getUuid(),
     createdAt: new Date().toISOString(),
-    name: name,
-    price: Math.round(price * 100) / 100,
-    category: category,
-    size: clean(input.size, 20),
-    condition: condition,
-    color: color,
-    description: clean(input.description, 300),
-    imageUrl: input.image ? savePhoto(input.image, name) : '',
   };
+
+  kind.headers.forEach((h) => {
+    if (h === 'id' || h === 'createdAt' || h === 'imageUrl') return;
+    if (kind.numbers.indexOf(h) !== -1) {
+      const n = Number(input[h]);
+      if (!isFinite(n) || n < 0) throw new Error(h + ' must be 0 or more');
+      item[h] = Math.round(n * 100) / 100;
+    } else {
+      item[h] = clean(input[h], FIELD_LIMITS[h] || 80);
+    }
+  });
+
+  kind.required.forEach((h) => {
+    if (!item[h]) throw new Error(h + ' is required');
+  });
+
+  item.imageUrl = input.image ? savePhoto(input.image, item.name) : '';
 
   // Lock so two staff adding at once don't overwrite each other's rows.
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    getSheet().appendRow(HEADERS.map((h) => safeCell(item[h])));
+    getSheet(kind).appendRow(kind.headers.map((h) => safeCell(item[h])));
   } finally {
     lock.releaseLock();
   }
@@ -147,14 +178,15 @@ function getPhotoFolder() {
 
 /* ---------------- Helpers ---------------- */
 
-function getSheet() {
+// Returns the kind's sheet, creating it (with a header row) the first time.
+function getSheet(kind) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(kind.sheet);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(HEADERS);
+    sheet = ss.insertSheet(kind.sheet);
+    sheet.appendRow(kind.headers);
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+    sheet.getRange(1, 1, 1, kind.headers.length).setFontWeight('bold');
   }
   return sheet;
 }
@@ -175,10 +207,11 @@ function json(obj) {
 
 /**
  * Run this once from the Apps Script editor (select it and press ▶ Run) to
- * create the Items sheet, the photo folder, and grant permissions.
+ * create the Items and Rentals sheets, the photo folder, and grant permissions.
  */
 function setup() {
-  getSheet();
+  getSheet(KINDS.items);
+  getSheet(KINDS.rentals);
   getPhotoFolder();
   const hasPasscode = !!PropertiesService.getScriptProperties().getProperty('STAFF_PASSCODE');
   Logger.log(hasPasscode

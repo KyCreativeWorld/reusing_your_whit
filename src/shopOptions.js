@@ -46,3 +46,38 @@ export const COLORS = [
 export function colorSwatch(name) {
   return COLORS.find((c) => c.name === name)?.hex ?? '#cccccc';
 }
+
+/* ==========================================================
+   Rentals: interview and formal wear that students borrow
+   ========================================================== */
+
+export const RENTAL_CATEGORIES = [
+  { name: 'Blazers & jackets', sizes: 'clothing' },
+  { name: 'Suits', sizes: 'clothing' },
+  { name: 'Dresses', sizes: 'clothing' },
+  { name: 'Dress pants', sizes: 'clothing' },
+  { name: 'Skirts', sizes: 'clothing' },
+  { name: 'Shirts & blouses', sizes: 'clothing' },
+  { name: 'Dress shoes', sizes: 'shoes' },
+  { name: 'Ties & accessories', sizes: null },
+  { name: 'Bags & portfolios', sizes: null },
+];
+
+export function rentalSizesForCategory(categoryName) {
+  const cat = RENTAL_CATEGORIES.find((c) => c.name === categoryName);
+  if (!cat || !cat.sizes) return [];
+  return cat.sizes === 'shoes' ? SHOE_SIZES : CLOTHING_SIZES;
+}
+
+// What the outfit is best suited for. Students can filter by this.
+export const EVENT_TYPES = [
+  'Job interview',
+  'Career fair',
+  'Formal dance',
+  'Graduation',
+  'Cultural event',
+  'Other formal event',
+];
+
+// Longest rental a student can book, in days (pickup day included).
+export const RENTAL_MAX_DAYS = 5;

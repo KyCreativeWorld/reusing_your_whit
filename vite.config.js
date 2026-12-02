@@ -8,10 +8,11 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      // Two pages: the home page and the shop.
+      // Three pages: the home page, the shop and rentals.
       input: {
         main: resolve(__dirname, 'index.html'),
         shop: resolve(__dirname, 'shop.html'),
+        rentals: resolve(__dirname, 'rentals.html'),
       },
     },
   },

@@ -39,6 +39,7 @@ export default function Donate() {
             <h3>We accept</h3>
             <ul>
               <li><strong>All year:</strong> clean clothing, shoes, and accessories</li>
+              <li><strong>Interview &amp; formal wear:</strong> blazers, suits, dresses, dress shoes, and ties. These go into our <a href="./rentals.html">rental closet</a></li>
               <li><strong>During move-out:</strong> dorm and household goods such as lamps, decor, kitchenware, storage, and books</li>
             </ul>
           </div>

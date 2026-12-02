@@ -7,18 +7,7 @@ import PasscodeDialog from './components/shop/PasscodeDialog.jsx';
 import AddItemDialog from './components/shop/AddItemDialog.jsx';
 import PurchaseDialog from './components/shop/PurchaseDialog.jsx';
 import { fetchItems, isDemoMode } from './api.js';
-
-const SESSION_KEY = 'ryw-staff-passcode';
-
-function readSession() {
-  try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch { return ''; }
-}
-function writeSession(value) {
-  try {
-    if (value) sessionStorage.setItem(SESSION_KEY, value);
-    else sessionStorage.removeItem(SESSION_KEY);
-  } catch { /* storage unavailable: staff will just sign in again next visit */ }
-}
+import useStaffSession from './useStaffSession.js';
 
 export default function ShopPage() {
   const [items, setItems] = useState([]);
@@ -29,7 +18,7 @@ export default function ShopPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const [passcode, setPasscode] = useState(readSession);
+  const { passcode, isStaff, signIn: startSession, signOut } = useStaffSession();
   const [signInOpen, setSignInOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [buying, setBuying] = useState(null); // item being purchased (mock checkout)
@@ -58,19 +47,12 @@ export default function ShopPage() {
 
   const visible = useMemo(() => applyFilters(items, query, filters), [items, query, filters]);
   const activeCount = countActiveFilters(filters);
-  const isStaff = Boolean(passcode);
   const hasSearch = query.trim() !== '' || activeCount > 0;
 
   const signIn = (code) => {
-    setPasscode(code);
-    writeSession(code);
+    startSession(code);
     setSignInOpen(false);
     setAddOpen(true);
-  };
-
-  const signOut = () => {
-    setPasscode('');
-    writeSession('');
   };
 
   const clearAll = () => {

@@ -4,7 +4,9 @@ import { SHEETS_API_URL, DEMO_PASSCODE } from './config.js';
 
 export const isDemoMode = !SHEETS_API_URL;
 
-const DEMO_KEY = 'ryw-demo-items';
+// `kind` is 'items' (the shop) or 'rentals'. Each kind has its own sheet
+// tab and its own demo-mode storage.
+const demoKey = (kind) => `ryw-demo-${kind}`;
 
 function makeId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -13,9 +15,9 @@ function makeId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
-function readDemoItems() {
+function readDemoItems(kind) {
   try {
-    return JSON.parse(localStorage.getItem(DEMO_KEY)) || [];
+    return JSON.parse(localStorage.getItem(demoKey(kind))) || [];
   } catch {
     return [];
   }
@@ -56,10 +58,10 @@ async function postToSheet(payload) {
 }
 
 /** Returns all items, newest first. */
-export async function fetchItems() {
-  if (isDemoMode) return readDemoItems();
+export async function fetchItems(kind = 'items') {
+  if (isDemoMode) return readDemoItems(kind);
 
-  const data = await callSheet(`${SHEETS_API_URL}?action=list`);
+  const data = await callSheet(`${SHEETS_API_URL}?action=list&kind=${kind}`);
   if (!data.ok) throw new Error(data.error || 'Could not load items');
   return data.items;
 }
@@ -77,7 +79,7 @@ export async function verifyPasscode(passcode) {
  * Saves a new item and returns it as stored.
  * `item.image` is a JPEG data URL (or empty string).
  */
-export async function addItem(item, passcode) {
+export async function addItem(item, passcode, kind = 'items') {
   if (isDemoMode) {
     const stored = {
       ...item,
@@ -86,16 +88,16 @@ export async function addItem(item, passcode) {
       imageUrl: item.image,
     };
     delete stored.image;
-    const items = [stored, ...readDemoItems()];
+    const items = [stored, ...readDemoItems(kind)];
     try {
-      localStorage.setItem(DEMO_KEY, JSON.stringify(items));
+      localStorage.setItem(demoKey(kind), JSON.stringify(items));
     } catch {
       throw new Error('Browser storage is full. Demo mode can only hold a limited number of photos.');
     }
     return stored;
   }
 
-  const data = await postToSheet({ action: 'add', passcode, item });
+  const data = await postToSheet({ action: 'add', kind, passcode, item });
   return data.item;
 }
 

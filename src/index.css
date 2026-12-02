@@ -293,6 +293,7 @@ a { color: inherit; }
   }
   .site-nav a.site-nav__shop:hover { background: var(--blue); color: var(--white); }
   .site-nav a.site-nav__shop[aria-current='page'] { box-shadow: inset 0 0 0 2px var(--blue); }
+  .site-nav a[aria-current='page']:not(.site-nav__shop) { background: var(--cool-grey); }
 }
 
 /* ==========================================================
