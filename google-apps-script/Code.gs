@@ -72,6 +72,10 @@ function doPost(e) {
     if (body.action === 'update') {
       return json({ ok: true, item: updateItem(getKind(body.kind), String(body.id || ''), body.item || {}) });
     }
+    if (body.action === 'delete') {
+      deleteItem(getKind(body.kind), String(body.id || ''));
+      return json({ ok: true });
+    }
     return json({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err.message || err) });
@@ -175,6 +179,24 @@ function updateItem(kind, id, input) {
     sheet.getRange(row, 1, 1, kind.headers.length)
       .setValues([kind.headers.map((h) => safeCell(item[h]))]);
     return item;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Removes a sold shop item's row. Rentals are never deleted this way.
+function deleteItem(kind, id) {
+  if (kind !== KINDS.items) throw new Error('Only shop items can be marked as sold');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getSheet(kind);
+    const lastRow = sheet.getLastRow();
+    const ids = lastRow < 2 ? [] : sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === id) { sheet.deleteRow(i + 2); return; }
+    }
+    throw new Error('That item no longer exists. Refresh the page.');
   } finally {
     lock.releaseLock();
   }

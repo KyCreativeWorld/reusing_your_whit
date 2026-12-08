@@ -19,7 +19,7 @@ function PhotoPlaceholder() {
   );
 }
 
-export default function ItemCard({ item, onBuy, onEdit }) {
+export default function ItemCard({ item, onBuy, onEdit, onSold }) {
   const [imgFailed, setImgFailed] = useState(false);
   // A new photo (after staff modify the item) gets a fresh chance to load.
   useEffect(() => setImgFailed(false), [item.imageUrl]);
@@ -66,6 +66,16 @@ export default function ItemCard({ item, onBuy, onEdit }) {
         >
           Buy
         </button>
+        {onSold && (
+          <button
+            type="button"
+            className="btn btn--outline item-card__sold"
+            onClick={() => onSold(item)}
+            aria-label={`Mark ${item.name} as sold`}
+          >
+            Sold
+          </button>
+        )}
       </div>
     </article>
   );

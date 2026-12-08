@@ -139,6 +139,26 @@ export async function updateItem(id, item, passcode, kind = 'items') {
   }
 }
 
+/** Removes a sold shop item from the list. */
+export async function deleteItem(id, passcode, kind = 'items') {
+  if (isDemoMode) {
+    const items = readDemoItems(kind);
+    if (!items.some((it) => it.id === id)) throw new Error('That item no longer exists. Refresh the page.');
+    localStorage.setItem(demoKey(kind), JSON.stringify(items.filter((it) => it.id !== id)));
+    return;
+  }
+  try {
+    await postToSheet({ action: 'delete', kind, id, passcode });
+  } catch (err) {
+    if (/unknown action/i.test(err.message)) {
+      throw new Error(
+        'The Google Apps Script is out of date. Paste the latest Code.gs, then Deploy > Manage deployments > Edit > New version.'
+      );
+    }
+    throw err;
+  }
+}
+
 /** Shrinks a photo to a JPEG data URL so uploads stay small and fast. */
 export function resizeImage(file, maxDim = isDemoMode ? 800 : 1200, quality = 0.8) {
   return new Promise((resolve, reject) => {

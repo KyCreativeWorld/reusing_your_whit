@@ -6,7 +6,8 @@ import ItemCard from './components/shop/ItemCard.jsx';
 import PasscodeDialog from './components/shop/PasscodeDialog.jsx';
 import AddItemDialog from './components/shop/AddItemDialog.jsx';
 import PurchaseDialog from './components/shop/PurchaseDialog.jsx';
-import { fetchItems, isDemoMode } from './api.js';
+import Modal from './components/shop/Modal.jsx';
+import { fetchItems, deleteItem, isDemoMode } from './api.js';
 import useStaffSession from './useStaffSession.js';
 
 export default function ShopPage() {
@@ -23,6 +24,24 @@ export default function ShopPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [buying, setBuying] = useState(null); // item being purchased (mock checkout)
   const [toast, setToast] = useState('');
+  const [selling, setSelling] = useState(null); // item staff are about to remove as sold
+  const [removing, setRemoving] = useState(false);
+  const [sellError, setSellError] = useState('');
+
+  const confirmSold = async () => {
+    setRemoving(true);
+    setSellError('');
+    try {
+      await deleteItem(selling.id, passcode);
+      setItems((list) => list.filter((it) => it.id !== selling.id));
+      setToast(`"${selling.name}" was removed.`);
+      setSelling(null);
+    } catch (err) {
+      setSellError(err.message);
+    } finally {
+      setRemoving(false);
+    }
+  };
 
   const load = () => {
     setStatus('loading');
@@ -175,7 +194,8 @@ export default function ShopPage() {
                       <ul className="item-grid">
                         {visible.map((item) => (
                           <li key={item.id}>
-                            <ItemCard item={item} onBuy={setBuying} onEdit={isStaff ? openEdit : undefined} />
+                            <ItemCard item={item} onBuy={setBuying} onEdit={isStaff ? openEdit : undefined}
+                              onSold={isStaff ? (it) => { setSellError(''); setSelling(it); } : undefined} />
                           </li>
                         ))}
                       </ul>
@@ -213,6 +233,22 @@ export default function ShopPage() {
           </svg>
         </button>
       )}
+
+      <Modal open={!!selling} onClose={() => !removing && setSelling(null)} title="Remove this item?">
+        <p>
+          Are you sure you want to remove <strong>{selling?.name}</strong> from the shop? Do this
+          once it has been sold. This can't be undone.
+        </p>
+        {sellError && <p className="form__error" role="alert">{sellError}</p>}
+        <div className="form__actions">
+          <button type="button" className="btn btn--outline" onClick={() => setSelling(null)} disabled={removing}>
+            No, keep it
+          </button>
+          <button type="button" className="btn btn--blue" onClick={confirmSold} disabled={removing}>
+            {removing ? 'Removing…' : 'Yes, remove it'}
+          </button>
+        </div>
+      </Modal>
 
       <PurchaseDialog item={buying} onClose={() => setBuying(null)} />
 

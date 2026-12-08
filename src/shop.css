@@ -823,6 +823,7 @@
   cursor: pointer;
 }
 .item-card__modify:hover { background: var(--white); }
+.item-card__sold { margin-top: 0.5rem; }
 
 /* Checkbox list in two columns (rental "Dress code" in the form) */
 .check-list--cols { grid-template-columns: 1fr; }
