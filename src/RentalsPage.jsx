@@ -88,10 +88,24 @@ export default function RentalsPage() {
   const toggleOutfit = (item) =>
     setOutfitIds((ids) => (ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]));
 
+  // Each open gets a fresh dialog (new key) so it starts from the right values.
+  const [editing, setEditing] = useState(null); // item being modified, or null to add
+  const [dialogKey, setDialogKey] = useState(0);
+  const openAdd = () => {
+    setEditing(null);
+    setDialogKey((k) => k + 1);
+    setAddOpen(true);
+  };
+  const openEdit = (item) => {
+    setEditing(item);
+    setDialogKey((k) => k + 1);
+    setAddOpen(true);
+  };
+
   const signIn = (code) => {
     startSession(code);
     setSignInOpen(false);
-    setAddOpen(true);
+    openAdd();
   };
 
   const clearAll = () => {
@@ -227,6 +241,7 @@ export default function RentalsPage() {
                               item={item}
                               inOutfit={outfitIds.includes(item.id)}
                               extra={extraIds.has(item.id)}
+                              onEdit={isStaff ? openEdit : undefined}
                               onToggle={toggleOutfit}
                             />
                           </li>
@@ -242,7 +257,7 @@ export default function RentalsPage() {
               {isStaff ? (
                 <>
                   <span>Signed in as staff.</span>
-                  <button type="button" className="btn btn--blue btn--small-plain" onClick={() => setAddOpen(true)}>
+                  <button type="button" className="btn btn--blue btn--small-plain" onClick={openAdd}>
                     + Add a rental
                   </button>
                   <button type="button" className="link-btn" onClick={signOut}>Sign out</button>
@@ -263,7 +278,7 @@ export default function RentalsPage() {
         <button
           type="button"
           className={`fab ${outfit.length > 0 ? 'fab--raised' : ''}`}
-          onClick={() => setAddOpen(true)}
+          onClick={openAdd}
           aria-label="Add a rental"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -306,13 +321,17 @@ export default function RentalsPage() {
       <PasscodeDialog open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={signIn} />
 
       <AddRentalDialog
+        key={dialogKey}
+        editing={editing}
         open={addOpen}
         onClose={() => setAddOpen(false)}
         passcode={passcode}
-        onAdded={(item) => {
-          setItems((list) => [item, ...list]);
+        onSaved={(item, wasEdit) => {
+          setItems((list) =>
+            wasEdit ? list.map((it) => (it.id === item.id ? item : it)) : [item, ...list]
+          );
           setStatus('ready');
-          setToast(`"${item.name}" was added.`);
+          setToast(`"${item.name}" was ${wasEdit ? 'updated' : 'added'}.`);
         }}
         onAuthFailed={() => {
           signOut();

@@ -1,5 +1,5 @@
 import { CheckList, ChipList, toggle } from '../shop/Filters.jsx';
-import { RENTAL_CATEGORIES, EVENT_TYPES, CLOTHING_SIZES, SHOE_SIZES, COLORS } from '../../shopOptions.js';
+import { RENTAL_CATEGORIES, EVENT_TYPES, CLOTHING_SIZES, SHOE_SIZES, COLORS, eventList } from '../../shopOptions.js';
 
 export const EMPTY_RENTAL_FILTERS = {
   events: [],
@@ -91,7 +91,8 @@ export function applyRentalFilters(items, query, f) {
         .toLowerCase();
       if (!haystack.includes(q)) return false;
     }
-    if (f.events.length && !f.events.includes(item.eventType)) return false;
+    // An item matches if it's best for ANY of the selected events.
+    if (f.events.length && !eventList(item.eventType).some((e) => f.events.includes(e))) return false;
     if (f.categories.length && !f.categories.includes(item.category)) return false;
     if (f.sizes.length && !f.sizes.includes(item.size)) return false;
     if (f.colors.length && !f.colors.includes(item.color)) return false;

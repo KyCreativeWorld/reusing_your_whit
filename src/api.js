@@ -101,6 +101,35 @@ export async function addItem(item, passcode, kind = 'items') {
   return data.item;
 }
 
+/**
+ * Saves changes to an existing item and returns it as stored. Pass `image`
+ * (a JPEG data URL) to replace the photo, or `removeImage: true` to delete it;
+ * otherwise the current photo is kept.
+ */
+export async function updateItem(id, item, passcode, kind = 'items') {
+  if (isDemoMode) {
+    const items = readDemoItems(kind);
+    const index = items.findIndex((it) => it.id === id);
+    if (index === -1) throw new Error('That item no longer exists. Refresh the page.');
+    const { image, removeImage, ...fields } = item;
+    const stored = {
+      ...items[index],
+      ...fields,
+      imageUrl: image || (removeImage ? '' : items[index].imageUrl),
+    };
+    items[index] = stored;
+    try {
+      localStorage.setItem(demoKey(kind), JSON.stringify(items));
+    } catch {
+      throw new Error('Browser storage is full. Demo mode can only hold a limited number of photos.');
+    }
+    return stored;
+  }
+
+  const data = await postToSheet({ action: 'update', kind, id, passcode, item });
+  return data.item;
+}
+
 /** Shrinks a photo to a JPEG data URL so uploads stay small and fast. */
 export function resizeImage(file, maxDim = isDemoMode ? 800 : 1200, quality = 0.8) {
   return new Promise((resolve, reject) => {

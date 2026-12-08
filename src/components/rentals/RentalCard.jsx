@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { colorSwatch, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from '../../shopOptions.js';
+import { useEffect, useState } from 'react';
+import { colorSwatch, eventList, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from '../../shopOptions.js';
 import { itemSlots } from '../../pricing.js';
 import { formatPrice } from '../../api.js';
 
@@ -20,8 +20,9 @@ function PhotoPlaceholder() {
   );
 }
 
-export default function RentalCard({ item, inOutfit, extra, onToggle }) {
+export default function RentalCard({ item, inOutfit, extra, onToggle, onEdit }) {
   const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => setImgFailed(false), [item.imageUrl]);
   const meta = [item.size, item.condition].filter(Boolean).join(' · ');
 
   return (
@@ -33,6 +34,16 @@ export default function RentalCard({ item, inOutfit, extra, onToggle }) {
           <PhotoPlaceholder />
         )}
         <span className="item-card__category">{item.category}</span>
+        {onEdit && (
+          <button
+            type="button"
+            className="item-card__modify"
+            onClick={() => onEdit(item)}
+            aria-label={`Modify ${item.name}`}
+          >
+            ✎ Modify
+          </button>
+        )}
       </div>
       <div className="item-card__body">
         <h3 className="item-card__name">{item.name}</h3>
@@ -42,7 +53,9 @@ export default function RentalCard({ item, inOutfit, extra, onToggle }) {
         {inOutfit && extra && (
           <p className="rental-extra">Extra piece: +{formatPrice(RENTAL_EXTRA_ITEM_PRICE)}</p>
         )}
-        {item.eventType && <p className="rental-event">Best for: {item.eventType}</p>}
+        {eventList(item.eventType).length > 0 && (
+          <p className="rental-event">Best for: {eventList(item.eventType).join(', ')}</p>
+        )}
         {meta && <p className="item-card__meta">{meta}</p>}
         {item.color && (
           <p className="item-card__color">

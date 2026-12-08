@@ -29,7 +29,10 @@ Anything in `[square brackets]` is a placeholder.
   and the staff passcode is `whit`.
 - **Adding items:** click **Staff sign-in** at the bottom of the shop page and enter the passcode.
   A yellow **+** button appears for adding items.
-- **Removing or editing items:** edit or delete the row in the Google Sheet.
+- **Modifying items:** when signed in as staff, every card has a yellow **Modify** button that opens the same form
+  with the item's current details (change anything, swap or remove the photo, then **Save changes**). This works on
+  both the shop and rentals pages.
+- **Removing items:** delete the row in the Google Sheet. (You can also fix typos and prices there directly.)
 - Filter options (categories, sizes, conditions, colors) are in `src/shopOptions.js`.
 - **Rentals** are stored in a separate **Rentals** tab of the same sheet. Renting an outfit costs one flat price
   (`RENTAL_OUTFIT_PRICE`, currently $20) that covers every piece in it. That price, the rental categories, event

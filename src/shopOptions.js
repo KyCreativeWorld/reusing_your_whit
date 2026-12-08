@@ -86,6 +86,16 @@ export const EVENT_TYPES = [
   'Other formal event',
 ];
 
+// A rental can be best for several events. They're stored in one cell as a
+// comma-separated list ("Job interview, Career fair"); this turns that text
+// (or an old single value) back into a list.
+export function eventList(value) {
+  return String(value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 // Longest rental a student can book, in days (pickup day included).
 export const RENTAL_MAX_DAYS = 5;
 

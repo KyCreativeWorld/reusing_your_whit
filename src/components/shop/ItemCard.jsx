@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { colorSwatch } from '../../shopOptions.js';
 import { formatPrice } from '../../api.js';
 
@@ -19,8 +19,10 @@ function PhotoPlaceholder() {
   );
 }
 
-export default function ItemCard({ item, onBuy }) {
+export default function ItemCard({ item, onBuy, onEdit }) {
   const [imgFailed, setImgFailed] = useState(false);
+  // A new photo (after staff modify the item) gets a fresh chance to load.
+  useEffect(() => setImgFailed(false), [item.imageUrl]);
   const meta = [item.size, item.condition].filter(Boolean).join(' · ');
 
   return (
@@ -32,6 +34,16 @@ export default function ItemCard({ item, onBuy }) {
           <PhotoPlaceholder />
         )}
         <span className="item-card__category">{item.category}</span>
+        {onEdit && (
+          <button
+            type="button"
+            className="item-card__modify"
+            onClick={() => onEdit(item)}
+            aria-label={`Modify ${item.name}`}
+          >
+            ✎ Modify
+          </button>
+        )}
       </div>
       <div className="item-card__body">
         <div className="item-card__top">

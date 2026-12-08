@@ -72,7 +72,10 @@ script can't tell the two apart.
 ## Managing items
 
 - **Remove a sold item or a retired rental:** delete its row in the **Items** (shop) or **Rentals** tab. Leave row 1 (the headers) alone.
-- **Fix a typo or price:** edit the cell directly. The site picks up the change on the next page load.
+- **Fix a typo or price:** sign in as staff on the website and use the **Modify** button on the item, or edit the cell
+  directly in the sheet. The site picks up sheet changes on the next page load.
+- A rental can be best for several events. They're stored in the `eventType` cell separated by commas
+  (for example `Job interview, Career fair`).
 - Keep the column order the same: `id, createdAt, name, price, category, size, condition, color,
   description, imageUrl`.
 

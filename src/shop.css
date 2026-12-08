@@ -805,3 +805,27 @@
 .summary__tag { margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 600; color: var(--blue); }
 .summary__tag--extra, .summary__extra { color: #8a5a00; }
 .summary__extra { font-weight: 700; }
+
+/* Staff: modify button on each card */
+.item-card__modify {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  border: 2px solid var(--blue);
+  border-radius: var(--radius);
+  background: var(--yellow);
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.item-card__modify:hover { background: var(--white); }
+
+/* Checkbox list in two columns (rental "Best for" in the form) */
+.check-list--cols { grid-template-columns: 1fr; }
+@media (min-width: 480px) {
+  .check-list--cols { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+}

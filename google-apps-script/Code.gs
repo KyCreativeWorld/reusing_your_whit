@@ -36,7 +36,7 @@ const KINDS = {
 
 const FIELD_LIMITS = {
   name: 80, category: 40, size: 20, condition: 40, color: 40,
-  eventType: 40, description: 300,
+  eventType: 200, description: 300, // eventType holds a comma-separated list
 };
 
 /* ---------------- HTTP handlers ---------------- */
@@ -68,6 +68,9 @@ function doPost(e) {
     if (body.action === 'verify') return json({ ok: true });
     if (body.action === 'add') {
       return json({ ok: true, item: addItem(getKind(body.kind), body.item || {}) });
+    }
+    if (body.action === 'update') {
+      return json({ ok: true, item: updateItem(getKind(body.kind), String(body.id || ''), body.item || {}) });
     }
     return json({ ok: false, error: 'Unknown action' });
   } catch (err) {
@@ -105,27 +108,32 @@ function listItems(kind) {
     .reverse(); // newest first
 }
 
-function addItem(kind, input) {
-  const item = {
-    id: Utilities.getUuid(),
-    createdAt: new Date().toISOString(),
-  };
-
+// Cleans and checks the fields staff type in (everything except id, createdAt
+// and the photo link). Throws a readable error if something is missing.
+function buildFields(kind, input) {
+  const fields = {};
   kind.headers.forEach((h) => {
     if (h === 'id' || h === 'createdAt' || h === 'imageUrl') return;
     if (kind.numbers.indexOf(h) !== -1) {
       const n = Number(input[h]);
       if (!isFinite(n) || n < 0) throw new Error(h + ' must be 0 or more');
-      item[h] = Math.round(n * 100) / 100;
+      fields[h] = Math.round(n * 100) / 100;
     } else {
-      item[h] = clean(input[h], FIELD_LIMITS[h] || 80);
+      fields[h] = clean(input[h], FIELD_LIMITS[h] || 80);
     }
   });
 
   kind.required.forEach((h) => {
-    if (!item[h]) throw new Error(h + ' is required');
+    if (!fields[h]) throw new Error(h + ' is required');
   });
+  return fields;
+}
 
+function addItem(kind, input) {
+  const item = Object.assign(
+    { id: Utilities.getUuid(), createdAt: new Date().toISOString() },
+    buildFields(kind, input)
+  );
   item.imageUrl = input.image ? savePhoto(input.image, item.name) : '';
 
   // Lock so two staff adding at once don't overwrite each other's rows.
@@ -137,6 +145,39 @@ function addItem(kind, input) {
     lock.releaseLock();
   }
   return item;
+}
+
+// Changes an existing item. The id and creation date stay the same. The photo
+// is only replaced if a new one is sent (`image`), or removed if `removeImage`
+// is true; otherwise the current photo is kept.
+function updateItem(kind, id, input) {
+  const fields = buildFields(kind, input);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getSheet(kind);
+    const lastRow = sheet.getLastRow();
+    const ids = lastRow < 2 ? [] : sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    let row = -1;
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === id) { row = i + 2; break; }
+    }
+    if (row === -1) throw new Error('That item no longer exists. Refresh the page.');
+
+    const existing = sheet.getRange(row, 1, 1, kind.headers.length).getValues()[0];
+    const createdAt = existing[1] instanceof Date ? existing[1].toISOString() : existing[1];
+    let imageUrl = existing[kind.headers.indexOf('imageUrl')];
+    if (input.image) imageUrl = savePhoto(input.image, fields.name);
+    else if (input.removeImage) imageUrl = '';
+
+    const item = Object.assign({ id: id, createdAt: createdAt }, fields, { imageUrl: imageUrl });
+    sheet.getRange(row, 1, 1, kind.headers.length)
+      .setValues([kind.headers.map((h) => safeCell(item[h]))]);
+    return item;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ---------------- Photos ---------------- */

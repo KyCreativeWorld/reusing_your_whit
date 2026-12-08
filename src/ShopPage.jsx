@@ -49,10 +49,24 @@ export default function ShopPage() {
   const activeCount = countActiveFilters(filters);
   const hasSearch = query.trim() !== '' || activeCount > 0;
 
+  // Each open gets a fresh dialog (new key) so it starts from the right values.
+  const [editing, setEditing] = useState(null); // item being modified, or null to add
+  const [dialogKey, setDialogKey] = useState(0);
+  const openAdd = () => {
+    setEditing(null);
+    setDialogKey((k) => k + 1);
+    setAddOpen(true);
+  };
+  const openEdit = (item) => {
+    setEditing(item);
+    setDialogKey((k) => k + 1);
+    setAddOpen(true);
+  };
+
   const signIn = (code) => {
     startSession(code);
     setSignInOpen(false);
-    setAddOpen(true);
+    openAdd();
   };
 
   const clearAll = () => {
@@ -161,7 +175,7 @@ export default function ShopPage() {
                       <ul className="item-grid">
                         {visible.map((item) => (
                           <li key={item.id}>
-                            <ItemCard item={item} onBuy={setBuying} />
+                            <ItemCard item={item} onBuy={setBuying} onEdit={isStaff ? openEdit : undefined} />
                           </li>
                         ))}
                       </ul>
@@ -175,7 +189,7 @@ export default function ShopPage() {
               {isStaff ? (
                 <>
                   <span>Signed in as staff.</span>
-                  <button type="button" className="btn btn--blue btn--small-plain" onClick={() => setAddOpen(true)}>
+                  <button type="button" className="btn btn--blue btn--small-plain" onClick={openAdd}>
                     + Add an item
                   </button>
                   <button type="button" className="link-btn" onClick={signOut}>Sign out</button>
@@ -193,7 +207,7 @@ export default function ShopPage() {
       <Footer />
 
       {isStaff && (
-        <button type="button" className="fab" onClick={() => setAddOpen(true)} aria-label="Add an item">
+        <button type="button" className="fab" onClick={openAdd} aria-label="Add an item">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
@@ -205,13 +219,17 @@ export default function ShopPage() {
       <PasscodeDialog open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={signIn} />
 
       <AddItemDialog
+        key={dialogKey}
+        editing={editing}
         open={addOpen}
         onClose={() => setAddOpen(false)}
         passcode={passcode}
-        onAdded={(item) => {
-          setItems((list) => [item, ...list]);
+        onSaved={(item, wasEdit) => {
+          setItems((list) =>
+            wasEdit ? list.map((it) => (it.id === item.id ? item : it)) : [item, ...list]
+          );
           setStatus('ready');
-          setToast(`"${item.name}" was added.`);
+          setToast(`"${item.name}" was ${wasEdit ? 'updated' : 'added'}.`);
         }}
         onAuthFailed={() => {
           signOut();
