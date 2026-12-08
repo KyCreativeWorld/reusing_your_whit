@@ -242,6 +242,9 @@ export default function RentalsPage() {
               {isStaff ? (
                 <>
                   <span>Signed in as staff.</span>
+                  <button type="button" className="btn btn--blue btn--small-plain" onClick={() => setAddOpen(true)}>
+                    + Add a rental
+                  </button>
                   <button type="button" className="link-btn" onClick={signOut}>Sign out</button>
                 </>
               ) : (
