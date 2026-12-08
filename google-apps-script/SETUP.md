@@ -75,8 +75,8 @@ script can't tell the two apart.
 - **Fix a typo or price:** sign in as staff on the website and use the **Modify** button on the item, or edit the cell
   directly in the sheet. The site picks up sheet changes on the next page load.
 - A rental can have several dress codes. They're stored in the `dressCode` cell separated by commas
-  (for example `Business casual, Business professional`). The choices are Business casual, Business
-  professional, Semi-formal and Formal.
+  (for example `Business casual, Semi-formal`). The choices are Business casual,
+  Semi-formal and Formal.
 - Keep the column order the same: `id, createdAt, name, price, category, size, condition, color,
   description, imageUrl`.
 

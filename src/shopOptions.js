@@ -78,16 +78,15 @@ export function rentalSizesForCategory(categoryName) {
 
 // The style of dress a piece suits. Kept short on purpose. Students can filter
 // by this, and a piece can have more than one (a blazer might work for both
-// business casual and business professional).
+// business casual and semi-formal).
 export const DRESS_CODES = [
   'Business casual',
-  'Business professional',
   'Semi-formal',
   'Formal',
 ];
 
 // A rental's dress codes are stored in one cell as a comma-separated list
-// ("Business casual, Business professional"); this turns that text back into
+// ("Business casual, Semi-formal"); this turns that text back into
 // a list.
 export function dressCodeList(value) {
   return String(value ?? '')
