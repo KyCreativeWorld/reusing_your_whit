@@ -4,19 +4,15 @@
  * Paste this whole file into Extensions → Apps Script in your Google Sheet,
  * then follow google-apps-script/SETUP.md to deploy it as a web app.
  *
- * Shop items live in the "Items" tab of the spreadsheet this script is
- * attached to. Rental items live in their own, separate spreadsheet (its ID is
- * the RENTALS_SPREADSHEET_ID script property, which the `setup` function
- * creates for you). One row per item. Photos are saved to a Google Drive
- * folder and the row stores a link to the photo.
+ * Shop items live in the "Items" tab and rental items in the "Rentals" tab of
+ * the spreadsheet this script is attached to: one row per item. Photos are
+ * saved to a Google Drive folder and the row stores a link to the photo.
  */
 
 const PHOTO_FOLDER_NAME = 'Reusing Your Whit item photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB after decoding
 
 // Each "kind" is one tab. Keep the column order the same as the headers.
-// `separate: true` means the tab lives in the rentals spreadsheet instead of
-// the spreadsheet this script is attached to.
 const KINDS = {
   items: {
     sheet: 'Items',
@@ -30,12 +26,11 @@ const KINDS = {
   rentals: {
     sheet: 'Rentals',
     headers: [
-      'id', 'createdAt', 'name', 'rentalPrice', 'deposit', 'category', 'size',
+      'id', 'createdAt', 'name', 'category', 'size',
       'condition', 'color', 'eventType', 'description', 'imageUrl',
     ],
-    numbers: ['rentalPrice', 'deposit'],
+    numbers: [], // rentals are one flat price per outfit, set on the website
     required: ['name', 'category', 'condition', 'color', 'eventType'],
-    separate: true,
   },
 };
 
@@ -183,22 +178,9 @@ function getPhotoFolder() {
 
 /* ---------------- Helpers ---------------- */
 
-const RENTALS_ID_PROPERTY = 'RENTALS_SPREADSHEET_ID';
-
-// The spreadsheet a kind is stored in. Rentals use their own spreadsheet once
-// it has been created (by `setup`) or its ID has been set by hand; until then
-// they fall back to a "Rentals" tab in the main spreadsheet.
-function getSpreadsheet(kind) {
-  if (kind.separate) {
-    const id = PropertiesService.getScriptProperties().getProperty(RENTALS_ID_PROPERTY);
-    if (id) return SpreadsheetApp.openById(id);
-  }
-  return SpreadsheetApp.getActiveSpreadsheet();
-}
-
 // Returns the kind's sheet, creating it (with a header row) the first time.
 function getSheet(kind) {
-  const ss = getSpreadsheet(kind);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(kind.sheet);
   if (!sheet) {
     sheet = ss.insertSheet(kind.sheet);
@@ -225,29 +207,14 @@ function json(obj) {
 
 /**
  * Run this once from the Apps Script editor (select it and press ▶ Run) to
- * create the Items tab, a separate Rentals spreadsheet, the photo folder, and
- * grant permissions. Safe to run again: it never creates a second rentals
- * spreadsheet.
+ * create the Items and Rentals tabs, the photo folder, and grant permissions.
  */
 function setup() {
-  const props = PropertiesService.getScriptProperties();
   getSheet(KINDS.items);
-
-  if (!props.getProperty(RENTALS_ID_PROPERTY)) {
-    const rentals = SpreadsheetApp.create('Reusing Your Whit - Rentals');
-    props.setProperty(RENTALS_ID_PROPERTY, rentals.getId());
-    getSheet(KINDS.rentals);
-    // A new spreadsheet starts with an empty "Sheet1" tab; drop it.
-    const blank = rentals.getSheetByName('Sheet1');
-    if (blank && rentals.getSheets().length > 1) rentals.deleteSheet(blank);
-    Logger.log('Created the rentals spreadsheet: ' + rentals.getUrl());
-  } else {
-    getSheet(KINDS.rentals);
-    Logger.log('Rentals spreadsheet: ' + getSpreadsheet(KINDS.rentals).getUrl());
-  }
-
+  getSheet(KINDS.rentals);
   getPhotoFolder();
-  Logger.log(props.getProperty('STAFF_PASSCODE')
+  const hasPasscode = !!PropertiesService.getScriptProperties().getProperty('STAFF_PASSCODE');
+  Logger.log(hasPasscode
     ? 'Setup complete.'
     : 'Setup complete, but STAFF_PASSCODE is not set yet. Add it under Project Settings → Script Properties.');
 }

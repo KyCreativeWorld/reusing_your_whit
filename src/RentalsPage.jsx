@@ -10,14 +10,18 @@ import RentalCard from './components/rentals/RentalCard.jsx';
 import RentDialog from './components/rentals/RentDialog.jsx';
 import AddRentalDialog from './components/rentals/AddRentalDialog.jsx';
 import PasscodeDialog from './components/shop/PasscodeDialog.jsx';
-import { fetchItems, isDemoMode } from './api.js';
-import { RENTAL_MAX_DAYS } from './shopOptions.js';
+import { fetchItems, isDemoMode, formatPrice } from './api.js';
+import { RENTAL_MAX_DAYS, RENTAL_OUTFIT_PRICE, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from './shopOptions.js';
+import { priceOutfit } from './pricing.js';
 import useStaffSession from './useStaffSession.js';
+
+const PRICE = formatPrice(RENTAL_OUTFIT_PRICE);
+const EXTRA_PRICE = formatPrice(RENTAL_EXTRA_ITEM_PRICE);
 
 const steps = [
   {
-    title: 'Pick an outfit',
-    text: 'Browse by event, type, size and color. Everything is cleaned between rentals.',
+    title: 'Build your outfit',
+    text: 'Tap "Add to outfit" to pick a top, a bottom, shoes and an accessory (bag, hat, tie, etc.). Everything is cleaned between rentals.',
   },
   {
     title: 'Reserve your dates',
@@ -25,7 +29,7 @@ const steps = [
   },
   {
     title: 'Wear it, return it',
-    text: 'Pay the small fee and a refundable deposit at pickup. Get the deposit back when it returns in good shape.',
+    text: `Pay ${PRICE} at pickup for the four basics, plus ${EXTRA_PRICE} for each extra piece. Bring it all back by your return date.`,
   },
 ];
 
@@ -41,7 +45,8 @@ export default function RentalsPage() {
   const { passcode, isStaff, signIn: startSession, signOut } = useStaffSession();
   const [signInOpen, setSignInOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
-  const [renting, setRenting] = useState(null); // item being reserved (mock)
+  const [outfitIds, setOutfitIds] = useState([]); // items picked for one outfit
+  const [reserving, setReserving] = useState(false); // mock reservation dialog open
   const [toast, setToast] = useState('');
 
   const load = () => {
@@ -69,6 +74,20 @@ export default function RentalsPage() {
   const activeCount = countActiveRentalFilters(filters);
   const hasSearch = query.trim() !== '' || activeCount > 0;
 
+  const outfit = useMemo(
+    () => items.filter((item) => outfitIds.includes(item.id)),
+    [items, outfitIds]
+  );
+
+  const quote = useMemo(() => priceOutfit(outfit), [outfit]);
+  const extraIds = useMemo(
+    () => new Set(quote.lines.filter((l) => l.extra).map((l) => l.item.id)),
+    [quote]
+  );
+
+  const toggleOutfit = (item) =>
+    setOutfitIds((ids) => (ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]));
+
   const signIn = (code) => {
     startSession(code);
     setSignInOpen(false);
@@ -93,6 +112,12 @@ export default function RentalsPage() {
             <p className="shop-hero__lead">
               Borrow interview and formal wear for a few days instead of buying it. Our rental
               closet is built from clothes donated to or purchased by Reusing Your Whit.
+            </p>
+            <p className="price-pill">
+              <strong>{PRICE} per outfit</strong>
+              <span>
+                includes a top, bottom, shoes and an accessory · extra pieces {EXTRA_PRICE} each
+              </span>
             </p>
           </div>
         </section>
@@ -198,7 +223,12 @@ export default function RentalsPage() {
                       <ul className="item-grid">
                         {visible.map((item) => (
                           <li key={item.id}>
-                            <RentalCard item={item} onRent={setRenting} />
+                            <RentalCard
+                              item={item}
+                              inOutfit={outfitIds.includes(item.id)}
+                              extra={extraIds.has(item.id)}
+                              onToggle={toggleOutfit}
+                            />
                           </li>
                         ))}
                       </ul>
@@ -227,14 +257,48 @@ export default function RentalsPage() {
       <Footer />
 
       {isStaff && (
-        <button type="button" className="fab" onClick={() => setAddOpen(true)} aria-label="Add a rental">
+        <button
+          type="button"
+          className={`fab ${outfit.length > 0 ? 'fab--raised' : ''}`}
+          onClick={() => setAddOpen(true)}
+          aria-label="Add a rental"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
         </button>
       )}
 
-      <RentDialog item={renting} onClose={() => setRenting(null)} />
+      {outfit.length > 0 && (
+        <div className="outfit-bar" role="region" aria-label="Your outfit">
+          <div className="outfit-bar__info">
+            <strong>Your outfit</strong>
+            <span>
+              {outfit.length} {outfit.length === 1 ? 'piece' : 'pieces'} · {formatPrice(quote.total)}
+            </span>
+            <span className="outfit-bar__hint">
+              {quote.extraCount > 0
+                ? `Includes ${quote.extraCount} extra ${quote.extraCount === 1 ? 'piece' : 'pieces'} (+${EXTRA_PRICE} each)`
+                : quote.missing.length > 0
+                  ? `Room for: ${quote.missing.map((s) => SLOT_LABELS[s].toLowerCase()).join(', ')}`
+                  : 'Complete outfit'}
+            </span>
+          </div>
+          <button type="button" className="outfit-bar__clear link-btn" onClick={() => setOutfitIds([])}>
+            Clear
+          </button>
+          <button type="button" className="btn btn--yellow" onClick={() => setReserving(true)}>
+            Reserve outfit
+          </button>
+        </div>
+      )}
+
+      <RentDialog
+        open={reserving}
+        outfit={outfit}
+        onClose={() => setReserving(false)}
+        onReserved={() => setOutfitIds([])}
+      />
 
       <PasscodeDialog open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={signIn} />
 
@@ -255,7 +319,9 @@ export default function RentalsPage() {
         }}
       />
 
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && (
+        <div className={`toast ${outfit.length > 0 ? 'toast--raised' : ''}`} role="status">{toast}</div>
+      )}
     </>
   );
 }

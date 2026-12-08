@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { colorSwatch } from '../../shopOptions.js';
+import { colorSwatch, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from '../../shopOptions.js';
+import { itemSlots } from '../../pricing.js';
 import { formatPrice } from '../../api.js';
 
 function PhotoPlaceholder() {
@@ -19,7 +20,7 @@ function PhotoPlaceholder() {
   );
 }
 
-export default function RentalCard({ item, onRent }) {
+export default function RentalCard({ item, inOutfit, extra, onToggle }) {
   const [imgFailed, setImgFailed] = useState(false);
   const meta = [item.size, item.condition].filter(Boolean).join(' · ');
 
@@ -36,9 +37,11 @@ export default function RentalCard({ item, onRent }) {
       <div className="item-card__body">
         <h3 className="item-card__name">{item.name}</h3>
         <p className="rental-price">
-          <strong>{formatPrice(item.rentalPrice)}</strong> rental
-          {Number(item.deposit) > 0 && <> + {formatPrice(item.deposit)} refundable deposit</>}
+          Counts as: <strong>{itemSlots(item.category).map((s) => SLOT_LABELS[s]).join(' + ')}</strong>
         </p>
+        {inOutfit && extra && (
+          <p className="rental-extra">Extra piece: +{formatPrice(RENTAL_EXTRA_ITEM_PRICE)}</p>
+        )}
         {item.eventType && <p className="rental-event">Best for: {item.eventType}</p>}
         {meta && <p className="item-card__meta">{meta}</p>}
         {item.color && (
@@ -50,11 +53,12 @@ export default function RentalCard({ item, onRent }) {
         {item.description && <p className="item-card__desc">{item.description}</p>}
         <button
           type="button"
-          className="btn btn--blue item-card__buy"
-          onClick={() => onRent(item)}
-          aria-label={`Rent ${item.name}`}
+          className={`btn item-card__buy ${inOutfit ? 'btn--outline' : 'btn--blue'}`}
+          aria-pressed={inOutfit}
+          onClick={() => onToggle(item)}
+          aria-label={`${inOutfit ? 'Remove' : 'Add'} ${item.name} ${inOutfit ? 'from' : 'to'} your outfit`}
         >
-          Rent
+          {inOutfit ? '✓ In your outfit' : 'Add to outfit'}
         </button>
       </div>
     </article>

@@ -51,17 +51,24 @@ export function colorSwatch(name) {
    Rentals: interview and formal wear that students borrow
    ========================================================== */
 
+// `slots` is which part of an outfit a piece fills. An outfit has four slots:
+// top, bottom, shoes, accessory. One-piece items (dresses, suits) fill both
+// top and bottom. See src/pricing.js for how slots turn into a price.
 export const RENTAL_CATEGORIES = [
-  { name: 'Blazers & jackets', sizes: 'clothing' },
-  { name: 'Suits', sizes: 'clothing' },
-  { name: 'Dresses', sizes: 'clothing' },
-  { name: 'Dress pants', sizes: 'clothing' },
-  { name: 'Skirts', sizes: 'clothing' },
-  { name: 'Shirts & blouses', sizes: 'clothing' },
-  { name: 'Dress shoes', sizes: 'shoes' },
-  { name: 'Ties & accessories', sizes: null },
-  { name: 'Bags & portfolios', sizes: null },
+  { name: 'Blazers & jackets', sizes: 'clothing', slots: ['top'] },
+  { name: 'Shirts & blouses', sizes: 'clothing', slots: ['top'] },
+  { name: 'Dress pants', sizes: 'clothing', slots: ['bottom'] },
+  { name: 'Skirts', sizes: 'clothing', slots: ['bottom'] },
+  { name: 'Suits', sizes: 'clothing', slots: ['top', 'bottom'] },
+  { name: 'Dresses', sizes: 'clothing', slots: ['top', 'bottom'] },
+  { name: 'Dress shoes', sizes: 'shoes', slots: ['shoes'] },
+  { name: 'Ties & accessories', sizes: null, slots: ['accessory'] },
+  { name: 'Bags & portfolios', sizes: null, slots: ['accessory'] },
+  { name: 'Hats & scarves', sizes: null, slots: ['accessory'] },
 ];
+
+export const OUTFIT_SLOTS = ['top', 'bottom', 'shoes', 'accessory'];
+export const SLOT_LABELS = { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', accessory: 'Accessory' };
 
 export function rentalSizesForCategory(categoryName) {
   const cat = RENTAL_CATEGORIES.find((c) => c.name === categoryName);
@@ -81,3 +88,11 @@ export const EVENT_TYPES = [
 
 // Longest rental a student can book, in days (pickup day included).
 export const RENTAL_MAX_DAYS = 5;
+
+// One flat price covers a basic outfit: one top, one bottom, one pair of
+// shoes and one accessory (bag, hat, tie, etc.).
+export const RENTAL_OUTFIT_PRICE = 20;
+// Every piece beyond those four slots costs this much more.
+export const RENTAL_EXTRA_ITEM_PRICE = 5;
+// Refundable deposit per outfit. 0 means no deposit (the line is hidden).
+export const RENTAL_DEPOSIT = 0;

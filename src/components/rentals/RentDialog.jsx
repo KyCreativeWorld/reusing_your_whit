@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import Modal from '../shop/Modal.jsx';
 import { formatPrice } from '../../api.js';
-import { RENTAL_MAX_DAYS, EVENT_TYPES } from '../../shopOptions.js';
+import {
+  RENTAL_MAX_DAYS,
+  RENTAL_OUTFIT_PRICE,
+  RENTAL_EXTRA_ITEM_PRICE,
+  RENTAL_DEPOSIT,
+  EVENT_TYPES,
+  SLOT_LABELS,
+} from '../../shopOptions.js';
+import { priceOutfit } from '../../pricing.js';
 import storeInfo from '../../storeInfo.js';
 
 // MOCK reservation: nothing is saved, sent or charged anywhere.
@@ -32,7 +40,19 @@ function makeOrderNumber() {
   return 'RENT-' + Math.floor(1000 + Math.random() * 9000);
 }
 
-function Reservation({ item, onClose }) {
+function Thumb({ item }) {
+  return (
+    <div className="summary__thumb">
+      {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <span aria-hidden="true">👔</span>}
+    </div>
+  );
+}
+
+// `outfit` is the list of items being rented together for one flat price.
+function Reservation({ outfit: outfitProp, onClose, onReserved }) {
+  // Snapshot at open, so the receipt still lists the items after the page
+  // clears the outfit.
+  const [outfit] = useState(outfitProp);
   const today = toInputDate(new Date());
   const [step, setStep] = useState('details'); // details | processing | done
   const [form, setForm] = useState({
@@ -57,9 +77,10 @@ function Reservation({ item, onClose }) {
     set({ pickup: value, ret });
   };
 
-  const fee = Number(item.rentalPrice) || 0;
-  const deposit = Number(item.deposit) || 0;
-  const dueAtPickup = fee + deposit;
+  const quote = priceOutfit(outfit);
+  const dueAtPickup = quote.total + RENTAL_DEPOSIT;
+  const pieces = `${outfit.length} ${outfit.length === 1 ? 'piece' : 'pieces'}`;
+  const extras = `${quote.extraCount} extra ${quote.extraCount === 1 ? 'piece' : 'pieces'}`;
 
   const submit = (e) => {
     e.preventDefault();
@@ -67,6 +88,7 @@ function Reservation({ item, onClose }) {
     setTimeout(() => {
       setOrder(makeOrderNumber());
       setStep('done');
+      onReserved();
     }, 1000);
   };
 
@@ -78,17 +100,21 @@ function Reservation({ item, onClose }) {
             <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h3 className="receipt__title">Rental reserved!</h3>
+        <h3 className="receipt__title">Outfit reserved!</h3>
         <p className="receipt__order">Reservation {order}</p>
         <p>
           Thanks, {form.name.split(' ')[0] || 'friend'}. We'd email the details to{' '}
           <strong>{form.email}</strong>.
         </p>
         <div className="summary summary--receipt">
-          <div className="summary__row">
-            <span>{item.name}</span>
-            <strong>{formatPrice(fee)}</strong>
-          </div>
+          <ul className="summary__list">
+            {quote.lines.map(({ item, extra }) => (
+              <li key={item.id}>
+                {item.name}
+                {extra && <span className="summary__extra"> · extra +{formatPrice(RENTAL_EXTRA_ITEM_PRICE)}</span>}
+              </li>
+            ))}
+          </ul>
           <div className="summary__row summary__row--muted">
             <span>Pick up {prettyDate(form.pickup)}</span>
           </div>
@@ -101,8 +127,10 @@ function Reservation({ item, onClose }) {
           </div>
         </div>
         <p className="form__hint">
-          Pick up at {storeInfo.location.building}, {storeInfo.location.room}.
-          {deposit > 0 && ` Your ${formatPrice(deposit)} deposit is refunded when you return the item in good shape.`}
+          Pay in person at {storeInfo.location.building}, {storeInfo.location.room}.
+          {' '}{formatPrice(RENTAL_OUTFIT_PRICE)} covers a top, bottom, shoes and accessory
+          {quote.extraCount > 0 && `, plus ${formatPrice(RENTAL_EXTRA_ITEM_PRICE)} for each extra piece (you have ${quote.extraCount})`}.
+          {RENTAL_DEPOSIT > 0 && ` Your ${formatPrice(RENTAL_DEPOSIT)} deposit is refunded when the outfit comes back in good shape.`}
         </p>
         <p className="form__demo">This was a demo. No reservation was made and no payment was taken.</p>
         <button type="button" className="btn btn--blue" onClick={onClose}>Keep browsing</button>
@@ -116,26 +144,41 @@ function Reservation({ item, onClose }) {
     <form className="form" onSubmit={submit}>
       <p className="form__demo">Demo reservation: nothing is saved or charged.</p>
 
-      <div className="summary" aria-label="Rental summary">
-        <div className="summary__item">
-          <div className="summary__thumb">
-            {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <span aria-hidden="true">👔</span>}
-          </div>
-          <div>
-            <strong>{item.name}</strong>
-            <div className="summary__meta">
-              {[item.size, item.condition, item.color].filter(Boolean).join(' · ')}
-            </div>
-          </div>
-        </div>
+      <div className="summary" aria-label="Outfit summary">
+        <ul className="summary__items">
+          {quote.lines.map(({ item, slots, extra }) => (
+            <li key={item.id} className="summary__item">
+              <Thumb item={item} />
+              <div>
+                <strong>{item.name}</strong>
+                <div className="summary__meta">
+                  {[item.category, item.size, item.color].filter(Boolean).join(' · ')}
+                </div>
+                <div className={`summary__tag ${extra ? 'summary__tag--extra' : ''}`}>
+                  {extra
+                    ? `Extra piece +${formatPrice(RENTAL_EXTRA_ITEM_PRICE)}`
+                    : `Included · ${slots.map((s) => SLOT_LABELS[s]).join(' + ')}`}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
         <div className="summary__row">
-          <span>Rental fee</span>
-          <span>{formatPrice(fee)}</span>
+          <span>Outfit: top, bottom, shoes &amp; accessory</span>
+          <span>{formatPrice(RENTAL_OUTFIT_PRICE)}</span>
         </div>
-        <div className="summary__row">
-          <span>Refundable deposit</span>
-          <span>{formatPrice(deposit)}</span>
-        </div>
+        {quote.extraCount > 0 && (
+          <div className="summary__row">
+            <span>{extras} × {formatPrice(RENTAL_EXTRA_ITEM_PRICE)}</span>
+            <span>{formatPrice(quote.extraCost)}</span>
+          </div>
+        )}
+        {RENTAL_DEPOSIT > 0 && (
+          <div className="summary__row">
+            <span>Refundable deposit</span>
+            <span>{formatPrice(RENTAL_DEPOSIT)}</span>
+          </div>
+        )}
         <div className="summary__row summary__row--total">
           <span>Due at pickup</span>
           <strong>{formatPrice(dueAtPickup)}</strong>
@@ -204,8 +247,10 @@ function Reservation({ item, onClose }) {
       </label>
 
       <p className="form__hint">
-        Fee and deposit are paid in person at pickup at {storeInfo.location.building}. The deposit
-        is returned when the item comes back on time and in good condition.
+        {formatPrice(RENTAL_OUTFIT_PRICE)} per outfit (a top, bottom, shoes and accessory), plus{' '}
+        {formatPrice(RENTAL_EXTRA_ITEM_PRICE)} for each extra piece. Paid in person at pickup at{' '}
+        {storeInfo.location.building}.
+        {RENTAL_DEPOSIT > 0 && ' The deposit is returned when the outfit comes back on time and in good condition.'}
       </p>
 
       <div className="form__actions">
@@ -213,17 +258,17 @@ function Reservation({ item, onClose }) {
           Cancel
         </button>
         <button type="submit" className="btn btn--blue" disabled={busy || days < 1}>
-          {busy ? 'Reserving…' : 'Reserve'}
+          {busy ? 'Reserving…' : `Reserve outfit · ${formatPrice(dueAtPickup)}`}
         </button>
       </div>
     </form>
   );
 }
 
-export default function RentDialog({ item, onClose }) {
+export default function RentDialog({ open, outfit, onClose, onReserved }) {
   return (
-    <Modal open={Boolean(item)} onClose={onClose} title="Reserve a rental" wide>
-      {item && <Reservation item={item} onClose={onClose} />}
+    <Modal open={open} onClose={onClose} title="Reserve your outfit" wide>
+      {open && <Reservation outfit={outfit} onClose={onClose} onReserved={onReserved} />}
     </Modal>
   );
 }

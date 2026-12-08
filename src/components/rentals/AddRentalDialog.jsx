@@ -11,8 +11,6 @@ import { addItem, resizeImage } from '../../api.js';
 
 const BLANK = {
   name: '',
-  rentalPrice: '',
-  deposit: '',
   category: '',
   size: '',
   condition: '',
@@ -32,28 +30,6 @@ function Select({ label, value, onChange, options, required = true }) {
           <option key={o}>{o}</option>
         ))}
       </select>
-    </label>
-  );
-}
-
-function MoneyField({ label, value, onChange, hint }) {
-  return (
-    <label className="field">
-      <span className="field__label">{label} *</span>
-      <span className="price-input price-input--lg">
-        <span aria-hidden="true">$</span>
-        <input
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="0.01"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="0.00"
-          required
-        />
-      </span>
-      {hint && <span className="form__hint">{hint}</span>}
     </label>
   );
 }
@@ -103,8 +79,6 @@ export default function AddRentalDialog({ open, onClose, passcode, onAdded, onAu
         ...form,
         name: form.name.trim(),
         description: form.description.trim(),
-        rentalPrice: Number(form.rentalPrice),
-        deposit: Number(form.deposit),
       };
       const saved = await addItem(item, passcode, 'rentals');
       onAdded(saved);
@@ -166,20 +140,6 @@ export default function AddRentalDialog({ open, onClose, passcode, onAdded, onAu
             required
           />
         </label>
-
-        <div className="field-row">
-          <MoneyField
-            label="Rental fee"
-            value={form.rentalPrice}
-            onChange={(v) => set({ rentalPrice: v })}
-          />
-          <MoneyField
-            label="Refundable deposit"
-            value={form.deposit}
-            onChange={(v) => set({ deposit: v })}
-            hint="Returned when the item comes back."
-          />
-        </div>
 
         <div className="field-row">
           <Select
