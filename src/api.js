@@ -126,8 +126,17 @@ export async function updateItem(id, item, passcode, kind = 'items') {
     return stored;
   }
 
-  const data = await postToSheet({ action: 'update', kind, id, passcode, item });
-  return data.item;
+  try {
+    const data = await postToSheet({ action: 'update', kind, id, passcode, item });
+    return data.item;
+  } catch (err) {
+    if (/unknown action/i.test(err.message)) {
+      throw new Error(
+        'The Google Apps Script is out of date. Paste the latest Code.gs, then Deploy > Manage deployments > Edit > New version.'
+      );
+    }
+    throw err;
+  }
 }
 
 /** Shrinks a photo to a JPEG data URL so uploads stay small and fast. */

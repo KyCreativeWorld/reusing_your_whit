@@ -27,16 +27,16 @@ const KINDS = {
     sheet: 'Rentals',
     headers: [
       'id', 'createdAt', 'name', 'category', 'size',
-      'condition', 'color', 'eventType', 'description', 'imageUrl',
+      'condition', 'color', 'dressCode', 'description', 'imageUrl',
     ],
     numbers: [], // rentals are one flat price per outfit, set on the website
-    required: ['name', 'category', 'condition', 'color', 'eventType'],
+    required: ['name', 'category', 'condition', 'color', 'dressCode'],
   },
 };
 
 const FIELD_LIMITS = {
   name: 80, category: 40, size: 20, condition: 40, color: 40,
-  eventType: 200, description: 300, // eventType holds a comma-separated list
+  dressCode: 200, description: 300, // dressCode holds a comma-separated list
 };
 
 /* ---------------- HTTP handlers ---------------- */

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { colorSwatch, eventList, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from '../../shopOptions.js';
+import { colorSwatch, dressCodeList, RENTAL_EXTRA_ITEM_PRICE, SLOT_LABELS } from '../../shopOptions.js';
 import { itemSlots } from '../../pricing.js';
 import { formatPrice } from '../../api.js';
 
@@ -53,8 +53,8 @@ export default function RentalCard({ item, inOutfit, extra, onToggle, onEdit }) 
         {inOutfit && extra && (
           <p className="rental-extra">Extra piece: +{formatPrice(RENTAL_EXTRA_ITEM_PRICE)}</p>
         )}
-        {eventList(item.eventType).length > 0 && (
-          <p className="rental-event">Best for: {eventList(item.eventType).join(', ')}</p>
+        {dressCodeList(item.dressCode).length > 0 && (
+          <p className="rental-event">{dressCodeList(item.dressCode).join(' · ')}</p>
         )}
         {meta && <p className="item-card__meta">{meta}</p>}
         {item.color && (

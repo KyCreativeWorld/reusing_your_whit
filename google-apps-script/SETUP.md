@@ -55,7 +55,7 @@ Save, and the demo-mode banner on the shop page disappears. Items now come from 
 ## Rentals tab
 
 Rentals are kept in a second tab, **Rentals**, in the same spreadsheet as the shop's **Items** tab.
-Its columns are: `id, createdAt, name, category, size, condition, color, eventType, description,
+Its columns are: `id, createdAt, name, category, size, condition, color, dressCode, description,
 imageUrl`. Rentals have no price column: the price is one flat fee per outfit, set on the website
 (`RENTAL_OUTFIT_PRICE` in `src/shopOptions.js`). The tab is created automatically the first time it's needed.
 
@@ -74,8 +74,9 @@ script can't tell the two apart.
 - **Remove a sold item or a retired rental:** delete its row in the **Items** (shop) or **Rentals** tab. Leave row 1 (the headers) alone.
 - **Fix a typo or price:** sign in as staff on the website and use the **Modify** button on the item, or edit the cell
   directly in the sheet. The site picks up sheet changes on the next page load.
-- A rental can be best for several events. They're stored in the `eventType` cell separated by commas
-  (for example `Job interview, Career fair`).
+- A rental can have several dress codes. They're stored in the `dressCode` cell separated by commas
+  (for example `Business casual, Business professional`). The choices are Business casual, Business
+  professional, Semi-formal and Formal.
 - Keep the column order the same: `id, createdAt, name, price, category, size, condition, color,
   description, imageUrl`.
 

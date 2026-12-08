@@ -6,7 +6,6 @@ import {
   RENTAL_OUTFIT_PRICE,
   RENTAL_EXTRA_ITEM_PRICE,
   RENTAL_DEPOSIT,
-  EVENT_TYPES,
   SLOT_LABELS,
 } from '../../shopOptions.js';
 import { priceOutfit } from '../../pricing.js';
@@ -58,7 +57,6 @@ function Reservation({ outfit: outfitProp, onClose, onReserved }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
-    event: '',
     pickup: today,
     ret: today,
   });
@@ -236,15 +234,6 @@ function Reservation({ outfit: outfitProp, onClose, onReserved }) {
         </label>
       </div>
 
-      <label className="field">
-        <span className="field__label">What's the occasion?</span>
-        <select value={form.event} onChange={(e) => set({ event: e.target.value })}>
-          <option value="">Optional</option>
-          {EVENT_TYPES.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-      </label>
 
       <p className="form__hint">
         {formatPrice(RENTAL_OUTFIT_PRICE)} per outfit (a top, bottom, shoes and accessory), plus{' '}

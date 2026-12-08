@@ -2,10 +2,10 @@ import { useState } from 'react';
 import Modal from '../shop/Modal.jsx';
 import {
   RENTAL_CATEGORIES,
-  EVENT_TYPES,
+  DRESS_CODES,
   CONDITIONS,
   COLORS,
-  eventList,
+  dressCodeList,
   rentalSizesForCategory,
 } from '../../shopOptions.js';
 import { addItem, updateItem, resizeImage } from '../../api.js';
@@ -16,7 +16,7 @@ const BLANK = {
   size: '',
   condition: '',
   color: '',
-  events: [], // everything it's best for
+  styles: [], // every dress code it suits
   description: '',
   image: '',
 };
@@ -43,7 +43,7 @@ function formFromItem(item) {
     size: item.size || '',
     condition: item.condition || '',
     color: item.color || '',
-    events: eventList(item.eventType),
+    styles: dressCodeList(item.dressCode),
     description: item.description || '',
     image: '', // only set when staff pick a new photo
   };
@@ -102,15 +102,15 @@ export default function AddRentalDialog({ open, onClose, passcode, editing, onSa
     setBusy(true);
     setError('');
     try {
-      if (form.events.length === 0) {
-        setError('Pick at least one event this is best for.');
+      if (form.styles.length === 0) {
+        setError('Pick at least one dress code.');
         setBusy(false);
         return;
       }
-      const { events, ...rest } = form;
+      const { styles, ...rest } = form;
       const item = {
         ...rest,
-        eventType: EVENT_TYPES.filter((t) => events.includes(t)).join(', '),
+        dressCode: DRESS_CODES.filter((d) => styles.includes(d)).join(', '),
         name: form.name.trim(),
         description: form.description.trim(),
       };
@@ -187,23 +187,23 @@ export default function AddRentalDialog({ open, onClose, passcode, editing, onSa
         </div>
 
         <fieldset className="field">
-          <legend className="field__label">Best for *</legend>
-          <p className="form__hint">Pick everything that applies.</p>
+          <legend className="field__label">Dress code *</legend>
+          <p className="form__hint">Pick everything it works for.</p>
           <div className="check-list check-list--cols">
-            {EVENT_TYPES.map((t) => (
-              <label key={t} className="check">
+            {DRESS_CODES.map((d) => (
+              <label key={d} className="check">
                 <input
                   type="checkbox"
-                  checked={form.events.includes(t)}
+                  checked={form.styles.includes(d)}
                   onChange={() =>
                     set({
-                      events: form.events.includes(t)
-                        ? form.events.filter((e) => e !== t)
-                        : [...form.events, t],
+                      styles: form.styles.includes(d)
+                        ? form.styles.filter((s) => s !== d)
+                        : [...form.styles, d],
                     })
                   }
                 />
-                <span>{t}</span>
+                <span>{d}</span>
               </label>
             ))}
           </div>

@@ -76,20 +76,20 @@ export function rentalSizesForCategory(categoryName) {
   return cat.sizes === 'shoes' ? SHOE_SIZES : CLOTHING_SIZES;
 }
 
-// What the outfit is best suited for. Students can filter by this.
-export const EVENT_TYPES = [
-  'Job interview',
-  'Career fair',
-  'Formal dance',
-  'Graduation',
-  'Cultural event',
-  'Other formal event',
+// The style of dress a piece suits. Kept short on purpose. Students can filter
+// by this, and a piece can have more than one (a blazer might work for both
+// business casual and business professional).
+export const DRESS_CODES = [
+  'Business casual',
+  'Business professional',
+  'Semi-formal',
+  'Formal',
 ];
 
-// A rental can be best for several events. They're stored in one cell as a
-// comma-separated list ("Job interview, Career fair"); this turns that text
-// (or an old single value) back into a list.
-export function eventList(value) {
+// A rental's dress codes are stored in one cell as a comma-separated list
+// ("Business casual, Business professional"); this turns that text back into
+// a list.
+export function dressCodeList(value) {
   return String(value ?? '')
     .split(',')
     .map((s) => s.trim())

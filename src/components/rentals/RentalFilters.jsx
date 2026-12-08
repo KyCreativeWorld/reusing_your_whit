@@ -1,15 +1,15 @@
 import { CheckList, ChipList, toggle } from '../shop/Filters.jsx';
-import { RENTAL_CATEGORIES, EVENT_TYPES, CLOTHING_SIZES, SHOE_SIZES, COLORS, eventList } from '../../shopOptions.js';
+import { RENTAL_CATEGORIES, DRESS_CODES, CLOTHING_SIZES, SHOE_SIZES, COLORS, dressCodeList } from '../../shopOptions.js';
 
 export const EMPTY_RENTAL_FILTERS = {
-  events: [],
+  styles: [],
   categories: [],
   sizes: [],
   colors: [],
 };
 
 export function countActiveRentalFilters(f) {
-  return f.events.length + f.categories.length + f.sizes.length + f.colors.length;
+  return f.styles.length + f.categories.length + f.sizes.length + f.colors.length;
 }
 
 export default function RentalFilters({ filters, onChange }) {
@@ -28,10 +28,10 @@ export default function RentalFilters({ filters, onChange }) {
       </div>
 
       <CheckList
-        legend="Best for"
-        options={EVENT_TYPES}
-        selected={filters.events}
-        onToggle={(v) => set({ events: toggle(filters.events, v) })}
+        legend="Dress code"
+        options={DRESS_CODES}
+        selected={filters.styles}
+        onToggle={(v) => set({ styles: toggle(filters.styles, v) })}
       />
 
       <CheckList
@@ -86,13 +86,13 @@ export function applyRentalFilters(items, query, f) {
 
   return items.filter((item) => {
     if (q) {
-      const haystack = [item.name, item.description, item.category, item.color, item.size, item.eventType]
+      const haystack = [item.name, item.description, item.category, item.color, item.size, item.dressCode]
         .join(' ')
         .toLowerCase();
       if (!haystack.includes(q)) return false;
     }
-    // An item matches if it's best for ANY of the selected events.
-    if (f.events.length && !eventList(item.eventType).some((e) => f.events.includes(e))) return false;
+    // An item matches if it suits ANY of the selected dress codes.
+    if (f.styles.length && !dressCodeList(item.dressCode).some((d) => f.styles.includes(d))) return false;
     if (f.categories.length && !f.categories.includes(item.category)) return false;
     if (f.sizes.length && !f.sizes.includes(item.size)) return false;
     if (f.colors.length && !f.colors.includes(item.color)) return false;
